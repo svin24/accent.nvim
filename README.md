@@ -14,6 +14,7 @@
 - [x] Color harmonies: derive matching colors from one accent
 - [x] Readable text guaranteed (WCAG contrast check), also on light backgrounds
 - [x] Nix flake with a nixvim module
+- [x] `:Accent` command to change colors live
 
 ## Installation
 
@@ -172,6 +173,24 @@ Light mode follows `vim.o.background`; set it before loading the colorscheme.
 The priority for colors is the following:
 
 Custom Accent -> Accent Color -> Directory based Color -> Terminal Color -> Random Color
+
+### Changing it live: `:Accent`
+
+Changes only what you name and keeps the rest of your config, for the current
+session. `:Accent` alone shows the current settings, `<Tab>` completes.
+
+```vim
+:Accent red              " a built-in accent
+:Accent #1ecbe1          " any hex color
+:Accent random           " roll a new one
+:Accent terminal         " (re)read the terminal theme's colors
+:Accent harmony triadic  " or: harmony off
+:Accent tint 0.5
+:Accent toggle bg        " transparent background on/off (also: darken, status)
+```
+
+`:set background=light` / `dark` switches modes. From Lua, the same is
+`require('accent').set { harmony = 'triadic' }`.
 
 ### Matching your terminal theme
 

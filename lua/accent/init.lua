@@ -69,6 +69,8 @@ M.setup = function(config)
   if config.accent_darken ~= nil and config.darken == nil then
     config.darken = config.accent_darken
   end
+  -- what the user asked for, before defaults/resolution; M.set() builds on it
+  M.user_config = vim.deepcopy(config)
   M.config = vim.tbl_deep_extend('force', vim.deepcopy(defaults), config)
   local cfg = M.config
 
@@ -127,6 +129,24 @@ M.setup = function(config)
 
   resolved = true
 end
+
+--- Changes some options at runtime, keeping the rest of the current config,
+--- and reloads the colorscheme. Used by the :Accent command.
+--- Example: require('accent').set { harmony = 'triadic' }
+M.set = function(changes)
+  local config = vim.deepcopy(M.user_config or {})
+  for k, v in pairs(changes) do
+    if v == vim.NIL then
+      config[k] = nil
+    else
+      config[k] = v
+    end
+  end
+  M.setup(config)
+  vim.cmd.colorscheme 'accent'
+end
+
+M.color_order = color_order
 
 -- Returns the palette for the current config and 'background'. Useful for
 -- styling plugins that take colors directly (bufferline, heirline, ...).
