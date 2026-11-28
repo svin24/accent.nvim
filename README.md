@@ -10,6 +10,10 @@
 - [x] Works with and without `termguicolors` (gui + 256-color cterm values)
 - [x] Treesitter, LSP semantic tokens and diagnostics
 - [x] Plugin support (see below) and a lualine theme
+- [x] Colors from your terminal theme (`terminal_palette`)
+- [x] Color harmonies: derive matching colors from one accent
+- [x] Readable text guaranteed (WCAG contrast check), also on light backgrounds
+- [x] Nix flake with a nixvim module
 
 ## Installation
 
