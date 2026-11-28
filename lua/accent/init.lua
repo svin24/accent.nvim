@@ -45,6 +45,11 @@ local defaults = {
   -- minimum WCAG contrast ratio of colored text against the background (false to disable)
   min_contrast = 4.5,
   auto_cwd_color = false,
+  -- take red/green/yellow/blue/magenta/cyan from the terminal's ANSI palette
+  -- (asked with OSC 4 at startup). Without accent_color, the accent becomes
+  -- the most saturated of them. Falls back to the built-in colors in GUIs or
+  -- terminals that don't answer.
+  terminal_palette = false,
   darken = false,
   invert_status = false,
   no_bg = false,
@@ -67,7 +72,23 @@ M.setup = function(config)
   M.config = vim.tbl_deep_extend('force', vim.deepcopy(defaults), config)
   local cfg = M.config
 
-  -- Priority: Custom Color -> Accent Color -> CWD Color -> Random Accent Color
+  local term_colors
+  if cfg.terminal_palette then
+    local term = require 'accent.terminal'
+    term.query(100, function()
+      -- the terminal answered after startup: redo setup with its colors
+      M.setup(config)
+      if vim.g.colors_name == 'accent' then
+        vim.cmd.colorscheme 'accent'
+      end
+    end)
+    term_colors = term.colors
+    for name, hex in pairs(term_colors or {}) do
+      cfg.accent_colors[name] = require('accent.palette').derive(hex)
+    end
+  end
+
+  -- Priority: Custom Color -> Accent Color -> CWD Color -> Terminal Color -> Random Accent Color
   if cfg.custom_accent then
     cfg.accent_colors.custom = cfg.custom_accent
     cfg.accent_color = 'custom'
@@ -86,6 +107,17 @@ M.setup = function(config)
   if not cfg.accent_color and cfg.auto_cwd_color then
     local hash = M.fnv1a(vim.fn.getcwd())
     cfg.accent_color = color_order[(hash % #color_order) + 1]
+  end
+
+  if not cfg.accent_color and term_colors then
+    -- the most saturated (highest OKLCH chroma) terminal color
+    local color, best = require 'accent.color', -1
+    for name, hex in pairs(term_colors) do
+      local _, chroma = color.hex_to_oklch(hex)
+      if chroma > best then
+        cfg.accent_color, best = name, chroma
+      end
+    end
   end
 
   if not cfg.accent_color then

@@ -72,37 +72,44 @@ colorscheme accent
 <details>
 <summary>Nix (nixvim or home-manager)</summary>
 
-accent.nvim is not in nixpkgs, so add it as a flake input:
+The repo is a flake. Add it as an input:
 
 ```nix
 # flake.nix
 inputs.accent-nvim = {
   url = "github:svin24/accent.nvim";
-  flake = false;
+  inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
 
-Then build it as a plugin. With nixvim:
+nixvim, with the bundled module:
 
 ```nix
-{ pkgs, inputs, ... }:
+{ inputs, ... }:
 {
-  extraPlugins = [
-    (pkgs.vimUtils.buildVimPlugin {
-      pname = "accent.nvim";
-      version = inputs.accent-nvim.shortRev or "dirty";
-      src = inputs.accent-nvim;
-    })
-  ];
-  extraConfigLua = ''
-    require('accent').setup { accent_color = 'orange' }
-    vim.cmd.colorscheme 'accent'
-  '';
+  imports = [ inputs.accent-nvim.nixvimModules.default ];
+  colorschemes.accent = {
+    enable = true;
+    settings = {
+      accent_color = "orange";
+    };
+  };
 }
 ```
 
-With home-manager's `programs.neovim`, put the same derivation in
-`programs.neovim.plugins` and the Lua in `programs.neovim.extraLuaConfig`.
+home-manager's `programs.neovim`, with the overlay (`nixpkgs.overlays = [ inputs.accent-nvim.overlays.default ];`):
+
+```nix
+programs.neovim = {
+  plugins = [ pkgs.vimPlugins.accent-nvim ];
+  extraLuaConfig = ''
+    require('accent').setup { accent_color = 'orange' }
+    vim.cmd.colorscheme 'accent'
+  '';
+};
+```
+
+The package alone is `inputs.accent-nvim.packages.${system}.default`.
 </details>
 
 ## Configuration
@@ -121,6 +128,9 @@ require('accent').setup {
 
   -- pick the accent from a hash of the current directory
   auto_cwd_color = false,
+
+  -- use the terminal's own ANSI colors, see below
+  terminal_palette = false,
 
   -- derive extra accents with a color-wheel harmony, see below
   harmony = nil,
@@ -157,7 +167,21 @@ Light mode follows `vim.o.background`; set it before loading the colorscheme.
 
 The priority for colors is the following:
 
-Custom Accent -> Accent Color -> Directory based Color -> Random Color
+Custom Accent -> Accent Color -> Directory based Color -> Terminal Color -> Random Color
+
+### Matching your terminal theme
+
+```lua
+require('accent').setup { terminal_palette = true, no_bg = true }
+```
+
+`terminal_palette` asks the terminal for its ANSI colors at startup (OSC 4,
+the same way Neovim detects `background`) and uses its red, green, yellow,
+blue, magenta and cyan everywhere: accent, diagnostics, git signs. Without an
+`accent_color` the accent is the most saturated of them; `accent_color = 'cyan'`
+picks the terminal's cyan. Combined with `no_bg` the editor blends into the
+terminal theme. GUIs such as Neovide, and terminals that don't answer, get the
+built-in colors.
 
 ### Color harmonies
 
