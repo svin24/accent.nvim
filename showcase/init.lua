@@ -1,78 +1,91 @@
--- run from the showcase/ directory: the repo root is one level up
+-- Demo config for showcase.tape. Run from the showcase/ directory: the repo
+-- root is one level up.
 vim.opt.rtp:prepend(vim.fn.fnamemodify(vim.fn.getcwd(), ':h'))
+vim.cmd.runtime 'plugin/accent.lua'
+
 vim.o.termguicolors = true
+vim.o.background = 'dark'
 vim.o.number = true
 vim.o.cursorline = true
 vim.o.laststatus = 2
 vim.o.showmode = false
 vim.o.ruler = false
 vim.o.shortmess = vim.o.shortmess .. 'IF'
-vim.g.accent_label = ''
-vim.o.statusline = ' %f%=%{g:accent_label} '
-local ns = vim.api.nvim_create_namespace 'demo'
 
-local presets = {
-  { accent_color = 'red' },
-  { accent_color = 'orange' },
-  { accent_color = 'yellow' },
-  { accent_color = 'green' },
-  { accent_color = 'cyan' },
-  { accent_color = 'blue' },
-  { accent_color = 'magenta' },
-  { accent_color = 'blue', bg = 'light' },
-  { custom_accent = '#1ecbe1', harmony = 'triadic', tint = 0.5, float = true },
-}
-
-function _G.S(n)
-  local cfg = vim.deepcopy(presets[n])
-  vim.o.background = cfg.bg or 'dark'
-  local label = cfg.custom_accent and ("custom_accent = '%s', harmony = '%s'"):format(cfg.custom_accent, cfg.harmony)
-    or ("accent_color = '%s'%s"):format(cfg.accent_color, cfg.bg and ', light' or '')
-  vim.g.accent_label = label
-  local float = cfg.float
-  cfg.bg, cfg.float = nil, nil
-  require('accent').setup(cfg)
-  vim.cmd.colorscheme 'accent'
-  for _, w in ipairs(vim.api.nvim_list_wins()) do
-    if vim.api.nvim_win_get_config(w).relative ~= '' then
-      vim.api.nvim_win_close(w, true)
-    end
+-- right side of the statusline: current accent (+ harmony / tint)
+function _G.AccentLabel()
+  local c = require('accent').config
+  local accent = c.custom_accent or c.accent_color or ''
+  local parts = { tostring(accent) }
+  if c.harmony then
+    parts[#parts + 1] = c.harmony
   end
-  vim.diagnostic.reset(ns)
-  pcall(vim.treesitter.start, 0, 'c')
-  vim.api.nvim_win_set_cursor(0, { 1, 0 })
-  if float then
+  if (c.tint or 0) > 0 then
+    parts[#parts + 1] = 'tint ' .. c.tint
+  end
+  return table.concat(parts, '  ')
+end
+vim.o.statusline = ' %f%=%{v:lua.AccentLabel()} '
+
+require('accent').setup { accent_color = 'orange' }
+vim.cmd.colorscheme 'accent'
+
+-- a diagnostic and a hover-style float, so UI colors are visible too
+vim.diagnostic.config { virtual_text = true, signs = false }
+vim.api.nvim_create_autocmd('VimEnter', {
+  callback = function()
+    pcall(vim.treesitter.start, 0, 'c')
+    local ns = vim.api.nvim_create_namespace 'demo'
     vim.diagnostic.set(ns, 0, {
       { lnum = 10, col = 4, end_col = 11, severity = vim.diagnostic.severity.WARN, message = 'unused result' },
     })
-    vim.api.nvim_win_set_cursor(0, { 11, 4 })
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
-      'int fprintf(FILE *stream, const char *format, ...)',
+      'int fprintf(FILE *, const char *, ...)',
       '',
       'Write formatted output to stream.',
     })
-    vim.bo[buf].filetype = 'c'
     pcall(vim.treesitter.start, buf, 'c')
     vim.api.nvim_open_win(buf, false, {
       relative = 'win',
       row = 12,
-      col = 24,
-      width = 52,
+      col = 16,
+      width = 40,
       height = 3,
       border = 'rounded',
       title = ' hover ',
       style = 'minimal',
     })
-  end
+  end,
+})
+
+-- Full hue sweep at fixed OKLCH lightness/chroma: every step looks equally
+-- bright, which is the point of doing it in OKLCH instead of HSL.
+function _G.Rainbow(seconds, step)
+  local color = require 'accent.color'
+  local L, C, h0 = color.hex_to_oklch '#ee9360'
+  seconds, step = seconds or 6, step or 4
+  local steps = math.floor(360 / step)
+  local i = 0
+  local timer = vim.uv.new_timer()
+  vim.cmd.echo "''"
+  timer:start(
+    0,
+    math.floor(seconds * 1000 / steps),
+    vim.schedule_wrap(function()
+      i = i + 1
+      local hex = color.oklch_to_hex(L, C, (h0 + i * step) % 360)
+      require('accent').set { custom_accent = hex, accent_color = vim.NIL }
+      vim.api.nvim_echo({ { '' } }, false, {})
+      if i >= steps then
+        timer:stop()
+        timer:close()
+      end
+    end)
+  )
 end
 
-vim.diagnostic.config { virtual_text = true, signs = false }
-for i = 1, #presets do
-  vim.keymap.set('n', tostring(i), function()
-    S(i)
-  end)
-end
-vim.schedule(function()
-  S(1)
+-- silent trigger for the tape (a typed :lua command would show up)
+vim.keymap.set('n', 'Q', function()
+  Rainbow(5, 3)
 end)
