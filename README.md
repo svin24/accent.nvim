@@ -7,54 +7,219 @@
 - [x] Light mode
 - [x] Random Accent Color
 - [x] Custom Accent Color
-- [ ] Compatibility with more plugins
+- [x] Works with and without `termguicolors` (gui + 256-color cterm values)
+- [x] Treesitter, LSP semantic tokens and diagnostics
+- [x] Plugin support (see below) and a lualine theme
 
 ## Installation
 
-<details>
+Tested on Neovim 0.12 (`vim.pack` needs 0.12+). Each example uses an orange accent;
+see [Configuration](#configuration) for every option.
 
-Lazy:
+<details open>
+<summary>vim.pack (built into Neovim 0.12+)</summary>
+
 ```lua
+vim.pack.add { 'https://github.com/svin24/accent.nvim' }
 
+require('accent').setup { accent_color = 'orange' }
+vim.cmd.colorscheme 'accent'
+```
+
+Update with `:lua vim.pack.update()`.
+</details>
+
+<details>
+<summary>lazy.nvim</summary>
+
+```lua
 return {
   'svin24/accent.nvim',
+  lazy = false,
+  priority = 1000, -- load before other plugins so they pick up its colors
   config = function()
-    require('accent').setup {
-      -- color to use, removing this line uses a random accent color
-      accent_color = 'orange',
-      --      custom_accent = {
-      --        fg = '#FF0000', -- Hex foreground
-      --        bg = '#AA0000', -- Hex background
-      --        ctermfg = 196, -- Terminal foreground
-      --        ctermbg = 124, -- Terminal background
-      --      },
-
-
-      -- makes the background and some text colours darker.
-      accent_darken = false,
-
-      -- inverts the colour of the status line text.
-      invert_status = false,
-
-      -- sets the accent colour using a hash of the current directory
-      auto_cwd_color = false,
-
-      -- stops the background colour being set, which will use the terminal default
-      no_bg = true,
-    }
+    require('accent').setup { accent_color = 'orange' }
     vim.cmd.colorscheme 'accent'
   end,
 }
 ```
 </details>
 
-I don't know how to use other package managers that well, if anyone here knows how to use them, then I am happy to add instructions
+<details>
+<summary>mini.deps</summary>
+
+```lua
+MiniDeps.add { source = 'svin24/accent.nvim' }
+
+require('accent').setup { accent_color = 'orange' }
+vim.cmd.colorscheme 'accent'
+```
+</details>
+
+<details>
+<summary>vim-plug</summary>
+
+```vim
+call plug#begin()
+Plug 'svin24/accent.nvim'
+call plug#end()
+
+lua require('accent').setup { accent_color = 'orange' }
+colorscheme accent
+```
+</details>
+
+<details>
+<summary>Nix (nixvim or home-manager)</summary>
+
+accent.nvim is not in nixpkgs, so add it as a flake input:
+
+```nix
+# flake.nix
+inputs.accent-nvim = {
+  url = "github:svin24/accent.nvim";
+  flake = false;
+};
+```
+
+Then build it as a plugin. With nixvim:
+
+```nix
+{ pkgs, inputs, ... }:
+{
+  extraPlugins = [
+    (pkgs.vimUtils.buildVimPlugin {
+      pname = "accent.nvim";
+      version = inputs.accent-nvim.shortRev or "dirty";
+      src = inputs.accent-nvim;
+    })
+  ];
+  extraConfigLua = ''
+    require('accent').setup { accent_color = 'orange' }
+    vim.cmd.colorscheme 'accent'
+  '';
+}
+```
+
+With home-manager's `programs.neovim`, put the same derivation in
+`programs.neovim.plugins` and the Lua in `programs.neovim.extraLuaConfig`.
+</details>
 
 ## Configuration
+
+All options with their defaults:
+
+```lua
+require('accent').setup {
+  -- 'red', 'orange', 'yellow', 'green', 'blue', 'magenta' or 'cyan'.
+  -- Leave it out for a random accent.
+  accent_color = nil,
+
+  -- your own accent: a hex string (the other shades are derived), or
+  -- { fg = '#ff0000', bg = '#aa0000', ctermfg = 196, ctermbg = 124 }
+  custom_accent = nil,
+
+  -- pick the accent from a hash of the current directory
+  auto_cwd_color = false,
+
+  -- derive extra accents with a color-wheel harmony, see below
+  harmony = nil,
+
+  -- 0..1, lean the grays towards the accent hue
+  tint = 0,
+
+  -- minimum WCAG contrast of colored text against the background (false to disable)
+  min_contrast = 4.5,
+
+  -- makes the background and some text colours darker
+  darken = false,
+
+  -- inverts the colour of the status line text
+  invert_status = false,
+
+  -- don't set a background colour, use the terminal's
+  no_bg = false,
+
+  -- set vim.g.terminal_color_0..15 for :terminal buffers
+  terminal_colors = true,
+
+  -- every integration is on by default, disable the ones you don't want,
+  -- e.g. { telescope = false }
+  integrations = {},
+
+  -- your own highlights, applied last. A table, or a function:
+  -- overrides = function(p, config) return { Comment = { fg = p.fg_dim, italic = true } } end
+  overrides = {},
+}
+```
+
+Light mode follows `vim.o.background`; set it before loading the colorscheme.
 
 The priority for colors is the following:
 
 Custom Accent -> Accent Color -> Directory based Color -> Random Color
+
+### Color harmonies
+
+Give accent.nvim a single color and it can work out colors that pair with it:
+
+```lua
+require('accent').setup {
+  custom_accent = '#1ecbe1', -- a hex string is enough, the darker shade and cterm values are derived
+  harmony = 'triadic',       -- complementary, split, analogous, triadic, tetradic, square, monochromatic
+  tint = 0.5,                -- 0..1, lean the grays towards the accent hue
+  min_contrast = 4.5,        -- WCAG ratio colored text must reach (false to disable)
+}
+```
+
+Harmonies are hue rotations done in OKLCH, a perceptually uniform color
+space, so the derived colors look as bright and as saturated as your accent.
+Strings keep the accent; with a harmony, functions get the second color and
+numbers/booleans the third. Diagnostic and git colors are never rotated, so
+red still means error.
+
+`min_contrast` (on by default) only adjusts lightness, and keeps text readable
+on light backgrounds too.
+
+### Overrides and the palette
+
+Highlight specs in `overrides` take palette colors (`p.accent`, `p.accent_bg`,
+`p.fg`, `p.fg_bright`, `p.fg_dim`, `p.fg_dimmer`, `p.fg_inv`, `p.bg`, `p.bg_alt`,
+`p.bg_alt2`, `p.red`, `p.green`, `p.yellow`, `p.blue`, `p.magenta`, `p.cyan`,
+`p.orange` and `*_bg` variants), which set both the gui and cterm color, or
+plain `'#rrggbb'` strings.
+
+For plugins that take colors directly (bufferline, heirline, ...) use
+`require('accent').palette()`; each color is a `{ '#hex', cterm }` pair.
+
+## Supported plugins
+
+| Integration key | Plugins |
+| --- | --- |
+| `blink` | blink.cmp |
+| `cmp` | nvim-cmp |
+| `dap` | nvim-dap, nvim-dap-ui |
+| `dashboard` | dashboard-nvim, alpha-nvim |
+| `editing` | indent-blankline, vim-illuminate, flash, leap, rainbow-delimiters, todo-comments, nvim-navic, trouble |
+| `explorers` | neo-tree, nvim-tree, oil |
+| `fzf` | fzf-lua |
+| `git` | neogit, diffview |
+| `gitsigns` | gitsigns |
+| `lazy` | lazy.nvim |
+| `markdown` | render-markdown |
+| `mason` | mason |
+| `mini` | mini.nvim (statusline, tabline, pick, files, clue, notify, starter, diff, hipatterns, ...) |
+| `notify` | nvim-notify, noice, fidget |
+| `snacks` | snacks.nvim |
+| `telescope` | telescope |
+| `which_key` | which-key |
+
+Lualine: `require('lualine').setup { options = { theme = 'accent' } }`
+
+Anything else that links to the standard groups (`NormalFloat`, `FloatBorder`,
+`Pmenu*`, `Diagnostic*`, `Added`/`Changed`/`Removed`, treesitter `@` groups)
+picks up the theme automatically. PRs adding a file to
+`lua/accent/integrations/` are welcome.
 
 ## Credits
 

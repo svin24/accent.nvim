@@ -1,0 +1,100 @@
+-- echasnovski/mini.nvim (statusline, tabline, pick, files, clue, notify, ...)
+return function(p, config)
+  local normal_bg = config.no_bg and p.none or p.bg
+  local mode = function(bg, fg)
+    return { fg = fg or p.fg_inv, bg = bg, bold = true }
+  end
+  return {
+    MiniStatuslineModeNormal = mode(p.accent_bg),
+    MiniStatuslineModeInsert = mode(p.bg_inv),
+    MiniStatuslineModeVisual = mode(p.bg_alt2, p.fg_bright),
+    MiniStatuslineModeReplace = mode(p.red_bg, p.fg_bright),
+    MiniStatuslineModeCommand = mode(p.accent_bg),
+    MiniStatuslineModeOther = mode(p.bg_alt2, p.fg_bright),
+    MiniStatuslineDevinfo = { fg = p.fg, bg = p.bg_alt2 },
+    MiniStatuslineFilename = { fg = p.fg_dim, bg = p.bg_alt },
+    MiniStatuslineFileinfo = { fg = p.fg, bg = p.bg_alt2 },
+    MiniStatuslineInactive = { link = 'StatusLineNC' },
+
+    MiniTablineCurrent = { fg = p.fg_bright, bg = normal_bg, bold = true },
+    MiniTablineVisible = { fg = p.fg, bg = p.bg_alt },
+    MiniTablineHidden = { fg = p.fg_dim, bg = p.bg_alt },
+    MiniTablineModifiedCurrent = { fg = p.accent, bg = normal_bg, bold = true },
+    MiniTablineModifiedVisible = { fg = p.accent, bg = p.bg_alt },
+    MiniTablineModifiedHidden = { fg = p.accent, bg = p.bg_alt },
+    MiniTablineFill = { link = 'TabLineFill' },
+    MiniTablineTabpagesection = { fg = p.fg_inv, bg = p.accent_bg, bold = true },
+
+    MiniPickNormal = { link = 'NormalFloat' },
+    MiniPickBorder = { link = 'FloatBorder' },
+    MiniPickBorderText = { link = 'FloatTitle' },
+    MiniPickPrompt = { fg = p.accent, bg = p.bg_alt },
+    MiniPickMatchCurrent = { bg = p.bg_alt2, bold = true },
+    MiniPickMatchMarked = { fg = p.accent, bg = p.bg_alt2 },
+    MiniPickMatchRanges = { fg = p.accent, bold = true },
+    MiniPickHeader = { fg = p.fg_dim },
+    MiniPickPreviewLine = { link = 'Visual' },
+    MiniPickPreviewRegion = { link = 'Search' },
+
+    MiniFilesNormal = { link = 'NormalFloat' },
+    MiniFilesBorder = { link = 'FloatBorder' },
+    MiniFilesBorderModified = { fg = p.accent, bg = p.bg_alt },
+    MiniFilesTitle = { fg = p.fg_dim, bg = p.bg_alt },
+    MiniFilesTitleFocused = { link = 'FloatTitle' },
+    MiniFilesDirectory = { link = 'Directory' },
+    MiniFilesFile = { fg = p.fg },
+    MiniFilesCursorLine = { bg = p.bg_alt2 },
+
+    MiniClueTitle = { link = 'FloatTitle' },
+    MiniClueBorder = { link = 'FloatBorder' },
+    MiniClueDescGroup = { fg = p.fg_bright },
+    MiniClueDescSingle = { fg = p.fg },
+    MiniClueNextKey = { fg = p.accent, bold = true },
+    MiniClueNextKeyWithPostkeys = { fg = p.red, bold = true },
+    MiniClueSeparator = { fg = p.fg_dimmer },
+
+    MiniNotifyNormal = { link = 'NormalFloat' },
+    MiniNotifyBorder = { link = 'FloatBorder' },
+    MiniNotifyTitle = { link = 'FloatTitle' },
+
+    MiniStarterHeader = { fg = p.accent, bold = true },
+    MiniStarterFooter = { link = 'Comment' },
+    MiniStarterSection = { fg = p.fg_bright, bold = true },
+    MiniStarterItem = { fg = p.fg },
+    MiniStarterItemBullet = { fg = p.fg_dimmer },
+    MiniStarterItemPrefix = { fg = p.accent, bold = true },
+    MiniStarterQuery = { fg = p.accent },
+    MiniStarterCurrent = { bold = true },
+    MiniStarterInactive = { link = 'Comment' },
+
+    MiniIndentscopeSymbol = { fg = p.fg_dimmer, nocombine = true },
+    MiniCursorword = { underline = true },
+    MiniCursorwordCurrent = { underline = true },
+    MiniJump = { fg = p.fg_inv, bg = p.accent_bg },
+    MiniJump2dSpot = { fg = p.accent, bold = true, underline = true, nocombine = true },
+    MiniJump2dSpotAhead = { fg = p.fg_dim, nocombine = true },
+    MiniJump2dDim = { link = 'Comment' },
+    MiniSurround = { link = 'IncSearch' },
+    MiniTrailspace = { bg = p.red_bg },
+    MiniOperatorsExchangeFrom = { link = 'IncSearch' },
+
+    MiniDiffSignAdd = { link = 'Added' },
+    MiniDiffSignChange = { link = 'Changed' },
+    MiniDiffSignDelete = { link = 'Removed' },
+    MiniDiffOverAdd = { link = 'DiffAdd' },
+    MiniDiffOverChange = { link = 'DiffText' },
+    MiniDiffOverContext = { link = 'DiffChange' },
+    MiniDiffOverDelete = { link = 'DiffDelete' },
+
+    MiniHipatternsFixme = { fg = p.fg_bright, bg = p.red_bg, bold = true },
+    MiniHipatternsHack = { fg = p.fg_inv, bg = p.yellow_bg, bold = true },
+    MiniHipatternsTodo = { fg = p.fg_inv, bg = p.accent_bg, bold = true },
+    MiniHipatternsNote = { fg = p.fg_inv, bg = p.cyan_bg, bold = true },
+
+    MiniSnippetsCurrent = { underdouble = true, sp = p.accent },
+    MiniSnippetsCurrentReplace = { underdouble = true, sp = p.red },
+    MiniSnippetsFinal = { underdouble = true, sp = p.fg_dimmer },
+    MiniSnippetsUnvisited = { underdouble = true, sp = p.fg_dim },
+    MiniSnippetsVisited = { underdouble = true, sp = p.green },
+  }
+end

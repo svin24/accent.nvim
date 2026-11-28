@@ -1,156 +1,264 @@
+-- Core highlight groups: editor UI, legacy syntax, treesitter, LSP and
+-- diagnostics. Plugin specific groups live in accent/integrations/.
 local M = {}
 
-M.setup = function(config)
-  local accent = config.accent_colors[config.accent_color]
-  local colors = config.accent_colors
+M.get = function(p, config)
+  local normal_bg = config.no_bg and p.none or p.bg
 
-  -- Color definitions (same as your original code)
-  local fg, fg_b1, fg_d1, fg_d2, fg_inv, fg_invd, fg_c
-  local bg, bg_b1, bg_b2, bg_none, bg_inv, bg_red, bg_c
+  local g = {
+    -- Editor -----------------------------------------------------------------
+    Normal = { fg = p.fg, bg = normal_bg },
+    NormalNC = { link = 'Normal' },
+    NormalFloat = { fg = p.fg, bg = p.bg_alt },
+    FloatBorder = { fg = p.fg_dimmer, bg = p.bg_alt },
+    FloatTitle = { fg = p.accent, bg = p.bg_alt, bold = true },
+    FloatFooter = { fg = p.fg_dim, bg = p.bg_alt },
+    FloatShadow = { bg = p.fg_invd, blend = 80 },
+    FloatShadowThrough = { bg = p.fg_invd, blend = 100 },
 
-  if vim.o.background == 'light' then
-    -- Light variant colors
-    fg = { fg = '#444444', ctermfg = 238 }
-    fg_b1 = { fg = '#333333', ctermfg = 235 }
-    fg_d1 = { fg = '#666666', ctermfg = 242 }
-    fg_d2 = { fg = '#888888', ctermfg = 244 }
-    fg_inv = { fg = '#ffffff', ctermfg = 231 }
-    fg_invd = { fg = '#f0f0f0', ctermfg = 255 }
-    fg_c = { fg = accent.fg, ctermfg = accent.ctermfg }
-
-    bg = { bg = '#f8f8f8', ctermbg = 255 }
-    bg_b1 = { bg = '#e8e8e8', ctermbg = 254 }
-    bg_b2 = { bg = '#d8d8d8', ctermbg = 253 }
-    bg_none = { bg = 'NONE' }
-    bg_inv = { bg = '#333333', ctermbg = 236 }
-    bg_red = { bg = colors.red.bg, ctermbg = colors.red.ctermbg }
-    bg_c = { bg = accent.bg, ctermbg = accent.ctermbg }
-
-    if config.darken then
-      fg.fg = '#333333'
-      fg.ctermfg = 235
-      fg_b1.fg = '#222222'
-      fg_b1.ctermfg = 233
-      fg_d1.fg = '#555555'
-      fg_d1.ctermfg = 240
-      fg_d2.fg = '#777777'
-      fg_d2.ctermfg = 244
-
-      bg.bg = '#e8e8e8'
-      bg.ctermbg = 254
-    end
-  else
-    -- Dark variant colors
-    fg = { fg = '#bcbfc4', ctermfg = 250 }
-    fg_b1 = { fg = '#efefff', ctermfg = 255 }
-    fg_d1 = { fg = '#999999', ctermfg = 246 }
-    fg_d2 = { fg = '#777777', ctermfg = 244 }
-    fg_inv = { fg = '#282c34', ctermfg = 236 }
-    fg_invd = { fg = '#181c24', ctermfg = 234 }
-    fg_c = { fg = accent.fg, ctermfg = accent.ctermfg }
-
-    bg = { bg = '#282c34', ctermbg = 236 }
-    bg_b1 = { bg = '#383c44', ctermbg = 237 }
-    bg_b2 = { bg = '#484c54', ctermbg = 238 }
-    bg_none = { bg = 'NONE' }
-    bg_inv = { bg = '#cccfd4', ctermbg = 188 }
-    bg_red = { bg = colors.red.bg, ctermbg = colors.red.ctermbg }
-    bg_c = { bg = accent.bg, ctermbg = accent.ctermbg }
-
-    if config.darken then
-      fg.fg = '#acafb4'
-      fg.ctermfg = 248
-      fg_b1.fg = '#dfdfef'
-      fg_b1.ctermfg = 253
-      fg_d1.fg = '#888888'
-      fg_d1.ctermfg = 244
-      fg_d2.fg = '#666666'
-      fg_d2.ctermfg = 242
-      bg.bg = '#181c24'
-      bg.ctermbg = 234
-    end
-  end
-
-  -- Highlight groups (same structure as your original apply_highlights)
-  local highlights = {
-    Normal = vim.tbl_extend('force', fg, config.no_bg and bg_none or bg),
-    StatusLine = config.invert_status and vim.tbl_extend('force', fg_invd, bg_c) or vim.tbl_extend('force', fg_b1, bg_c),
-    StatusLineNC = vim.tbl_extend('force', fg_d1, bg_b2),
-    VertSplit = vim.tbl_extend('force', fg_c, bg_b1),
-    LineNr = vim.tbl_extend('force', fg_d2, bg_none),
-    CursorLineNr = vim.tbl_extend('force', fg_b1, bg_none),
-    CursorLine = bg_b1,
-    MatchParen = vim.tbl_extend('force', fg_b1, bg_b1, { bold = true }),
-    NonText = vim.tbl_extend('force', fg_d2, bg_none),
-    WildMenu = vim.tbl_extend('force', fg_inv, bg_inv),
-    Search = vim.tbl_extend('force', fg_inv, bg_c),
-    Folded = vim.tbl_extend('force', fg_b1, bg_b1),
-    Visual = bg_b2,
-    Pmenu = vim.tbl_extend('force', fg_d1, bg_b1),
-    PmenuSel = vim.tbl_extend('force', fg_c, bg_b2),
-    TabLine = vim.tbl_extend('force', fg_d1, bg_b1),
-    TabLineFill = vim.tbl_extend('force', fg_d1, bg_b2),
-
-    -- Linked groups
-    NormalFloat = { link = 'Normal' },
+    StatusLine = config.invert_status and { fg = p.fg_invd, bg = p.accent_bg } or { fg = p.fg_bright, bg = p.accent_bg },
+    StatusLineNC = { fg = p.fg_dim, bg = p.bg_alt2 },
     StatusLineTerm = { link = 'StatusLine' },
     StatusLineTermNC = { link = 'StatusLineNC' },
-    Question = fg_c,
+    WinBar = { fg = p.fg_bright, bold = true },
+    WinBarNC = { fg = p.fg_dim },
+    TabLine = { fg = p.fg_dim, bg = p.bg_alt },
+    TabLineFill = { fg = p.fg_dim, bg = p.bg_alt2 },
+    TabLineSel = { fg = p.fg_bright, bg = normal_bg, bold = true },
+
+    VertSplit = { fg = p.accent, bg = p.bg_alt },
+    WinSeparator = { link = 'VertSplit' },
+
+    LineNr = { fg = p.fg_dimmer },
+    LineNrAbove = { link = 'LineNr' },
+    LineNrBelow = { link = 'LineNr' },
+    CursorLineNr = { fg = p.fg_bright },
+    CursorLine = { bg = p.bg_alt },
+    CursorColumn = { link = 'CursorLine' },
+    ColorColumn = { bg = p.bg_alt },
+    SignColumn = { fg = p.fg_dimmer },
+    CursorLineSign = { link = 'SignColumn' },
+    CursorLineFold = { link = 'FoldColumn' },
+    Folded = { fg = p.fg_bright, bg = p.bg_alt },
+    FoldColumn = { fg = p.fg_dimmer },
+    EndOfBuffer = { link = 'NonText' },
+    NonText = { fg = p.fg_dimmer },
+    Whitespace = { fg = p.bg_alt2 },
+    SpecialKey = { link = 'Comment' },
+    Conceal = { fg = p.fg_dim },
+
+    MatchParen = { fg = p.fg_bright, bg = p.bg_alt2, bold = true },
+    Visual = { bg = p.bg_alt2 },
+    VisualNOS = { link = 'Visual' },
+    Search = { fg = p.fg_inv, bg = p.accent_bg },
+    CurSearch = { fg = p.fg_inv, bg = p.accent_bg, bold = true, underline = true },
+    IncSearch = { link = 'CurSearch' },
+    Substitute = { link = 'Search' },
+    QuickFixLine = { bg = p.bg_alt2, bold = true },
+    Cursor = { fg = p.fg_inv, bg = p.fg },
+    lCursor = { link = 'Cursor' },
+    CursorIM = { link = 'Cursor' },
+    TermCursor = { reverse = true },
+
+    Pmenu = { fg = p.fg_dim, bg = p.bg_alt },
+    PmenuSel = { fg = p.accent, bg = p.bg_alt2, bold = true },
+    PmenuKind = { fg = p.fg_dimmer, bg = p.bg_alt },
+    PmenuKindSel = { fg = p.fg_dim, bg = p.bg_alt2 },
+    PmenuExtra = { link = 'PmenuKind' },
+    PmenuExtraSel = { link = 'PmenuKindSel' },
+    PmenuMatch = { fg = p.accent, bg = p.bg_alt },
+    PmenuMatchSel = { fg = p.accent, bg = p.bg_alt2, bold = true },
+    PmenuSbar = { bg = p.bg_alt },
+    PmenuThumb = { bg = p.bg_alt2 },
+    ComplMatchIns = { link = 'Comment' },
+    WildMenu = { fg = p.fg_inv, bg = p.bg_inv },
+
+    Title = { fg = p.fg_bright, bold = true },
+    Directory = { fg = p.fg_bright },
+    Question = { fg = p.accent },
     MoreMsg = { link = 'Question' },
-    FoldColumn = { link = 'Folded' },
-    SpellBad = { undercurl = true, sp = colors.red.fg },
-    SpellRare = { undercurl = true, sp = colors.magenta.fg },
-    SpellCap = { undercurl = true, sp = colors.blue.fg },
-    SpellLocal = { undercurl = true, sp = colors.cyan.fg },
-    Comment = vim.tbl_extend('force', fg_d2, bg_none),
-    String = vim.tbl_extend('force', fg_c, bg_none),
-    Type = vim.tbl_extend('force', fg_b1, bg_none),
-    PreProc = vim.tbl_extend('force', fg_d1, bg_none),
+    ModeMsg = { fg = p.fg_bright, bold = true },
+    MsgArea = { fg = p.fg },
+    MsgSeparator = { link = 'StatusLineNC' },
+    ErrorMsg = { link = 'Error' },
+    WarningMsg = { fg = p.yellow },
+    OkMsg = { fg = p.green },
+    StderrMsg = { link = 'ErrorMsg' },
+    StdoutMsg = { link = 'MsgArea' },
+    NvimInternalError = { fg = p.fg_bright, bg = p.red_bg },
+    RedrawDebugNormal = { reverse = true },
+    RedrawDebugClear = { bg = p.yellow_bg },
+    RedrawDebugComposed = { bg = p.green_bg },
+    RedrawDebugRecompose = { bg = p.red_bg },
+    SnippetTabstop = { link = 'Visual' },
+
+    SpellBad = { undercurl = true, sp = p.red },
+    SpellCap = { undercurl = true, sp = p.blue },
+    SpellRare = { undercurl = true, sp = p.magenta },
+    SpellLocal = { undercurl = true, sp = p.cyan },
+
+    -- Diffs / VCS ------------------------------------------------------------
+    DiffAdd = { fg = p.green },
+    DiffDelete = { fg = p.red },
+    DiffChange = { bg = p.bg_alt },
+    DiffText = { fg = p.fg_bright, bg = p.red_bg },
+    DiffTextAdd = { link = 'DiffText' },
+    Added = { fg = p.green },
+    Changed = { fg = p.cyan },
+    Removed = { fg = p.red },
+    diffAdded = { link = 'Added' },
+    diffRemoved = { link = 'Removed' },
+    diffChanged = { link = 'Changed' },
+    diffFile = { link = 'Title' },
+    diffLine = { link = 'Special' },
+
+    -- Legacy syntax (mostly monochrome, the accent marks literals) ----------
+    Comment = { fg = p.fg_dimmer },
+    String = { fg = p.accent },
+    Special = { fg = p.accent },
+    Type = { fg = p.fg_bright },
+    PreProc = { fg = p.fg_dim },
     Underlined = { underline = true },
-    Special = vim.tbl_extend('force', fg_c, bg_none),
-    Error = vim.tbl_extend('force', fg_b1, bg_red),
-    Changed = { fg = colors.cyan.fg },
-
-    -- Diagnostic
-    DiagnosticInfo = { fg = colors.cyan.fg },
-    DiagnosticError = { fg = colors.red.fg },
-    DiagnosticOk = { fg = colors.green.fg },
-    DiagnosticHint = { fg = colors.blue.fg },
-    DiagnosticWarn = { fg = colors.yellow.fg },
-
-    -- Diff highlights
-    DiffAdd = { fg = colors.green.fg },
-    DiffDelete = { fg = colors.red.fg },
-    DiffChange = bg_b1,
-    DiffText = vim.tbl_extend('force', fg_b1, bg_red),
-    diffAdded = { link = 'DiffAdd' },
-    diffRemoved = { link = 'DiffDelete' },
+    Error = { fg = p.fg_bright, bg = p.red_bg },
+    Todo = { fg = p.fg_bright, bold = true },
+    Ignore = { fg = p.fg_dimmer },
+    Bold = { bold = true },
+    Italic = { italic = true },
   }
 
-  -- Link groups
   local links = {
     Operator = 'Normal',
     Identifier = 'Normal',
-    Todo = 'Normal',
+    Delimiter = 'Normal',
     Macro = 'PreProc',
+    Include = 'PreProc',
+    Define = 'PreProc',
+    PreCondit = 'PreProc',
     Statement = 'Type',
+    Keyword = 'Statement',
+    Conditional = 'Statement',
+    Repeat = 'Statement',
+    Label = 'Statement',
+    Exception = 'Statement',
     Constant = 'Type',
-    SpecialKey = 'Comment',
-    Title = 'Type',
-    Directory = 'Type',
+    Boolean = 'Constant',
+    Float = 'Number',
     Function = 'Type',
+    StorageClass = 'Type',
+    Structure = 'Type',
+    Typedef = 'Type',
     Number = 'String',
     Character = 'String',
-    ErrorMsg = 'Error',
+    SpecialChar = 'Special',
+    SpecialComment = 'Special',
+    Tag = 'Special',
+    Debug = 'Special',
     xmlAttrib = 'Normal',
     sqlKeyword = 'Type',
-  }
 
-  for group, target in pairs(links) do
-    highlights[group] = { link = target }
+    -- Treesitter -------------------------------------------------------------
+    ['@variable'] = 'Identifier',
+    ['@variable.builtin'] = 'Type',
+    ['@variable.parameter'] = 'Identifier',
+    ['@variable.member'] = 'Identifier',
+    ['@property'] = 'Identifier',
+    ['@constant'] = 'Constant',
+    ['@constant.builtin'] = 'Constant',
+    ['@constant.macro'] = 'Macro',
+    ['@module'] = 'Type',
+    ['@label'] = 'Label',
+    ['@string'] = 'String',
+    ['@string.escape'] = 'SpecialChar',
+    ['@string.special'] = 'Special',
+    ['@string.special.url'] = 'Underlined',
+    ['@character'] = 'Character',
+    ['@number'] = 'Number',
+    ['@boolean'] = 'Boolean',
+    ['@type'] = 'Type',
+    ['@type.builtin'] = 'Type',
+    ['@attribute'] = 'PreProc',
+    ['@function'] = 'Function',
+    ['@function.builtin'] = 'Function',
+    ['@function.macro'] = 'Macro',
+    ['@constructor'] = 'Type',
+    ['@operator'] = 'Operator',
+    ['@keyword'] = 'Keyword',
+    ['@keyword.directive'] = 'PreProc',
+    ['@keyword.import'] = 'Include',
+    ['@punctuation'] = 'Delimiter',
+    ['@punctuation.delimiter'] = 'Delimiter',
+    ['@punctuation.bracket'] = 'Delimiter',
+    ['@punctuation.special'] = 'Special',
+    ['@comment'] = 'Comment',
+    ['@comment.documentation'] = 'Comment',
+    ['@tag'] = 'Type',
+    ['@tag.builtin'] = 'Type',
+    ['@tag.attribute'] = 'Identifier',
+    ['@tag.delimiter'] = 'PreProc',
+    ['@markup.heading'] = 'Title',
+    ['@markup.raw'] = 'String',
+    ['@markup.link'] = 'Special',
+    ['@markup.link.url'] = 'Underlined',
+    ['@markup.list'] = 'Special',
+    ['@markup.quote'] = 'Comment',
+    ['@diff.plus'] = 'Added',
+    ['@diff.minus'] = 'Removed',
+    ['@diff.delta'] = 'Changed',
+
+    -- LSP --------------------------------------------------------------------
+    LspReferenceRead = 'LspReferenceText',
+    LspReferenceWrite = 'LspReferenceText',
+    LspReferenceTarget = 'LspReferenceText',
+    LspCodeLens = 'Comment',
+    LspCodeLensSeparator = 'Comment',
+    ['@lsp.type.variable'] = '@variable',
+    ['@lsp.type.parameter'] = '@variable.parameter',
+    ['@lsp.type.property'] = '@property',
+    ['@lsp.type.namespace'] = '@module',
+    ['@lsp.type.comment'] = '@comment',
+  }
+  for name, target in pairs(links) do
+    g[name] = { link = target }
   end
 
-  return highlights
+  -- Harmony accents (opt-in via `harmony`): functions get the secondary
+  -- accent, numbers/booleans/builtin constants the tertiary one.
+  if p.accent2 then
+    g.Function = { fg = p.accent2 }
+  end
+  if p.accent3 then
+    g.Number = { fg = p.accent3 }
+    g.Boolean = { link = 'Number' }
+    g['@constant.builtin'] = { link = 'Number' }
+  end
+
+  -- Markup / LSP / diagnostics with attributes --------------------------------
+  g['@markup.strong'] = { bold = true }
+  g['@markup.italic'] = { italic = true }
+  g['@markup.strikethrough'] = { strikethrough = true }
+  g['@markup.underline'] = { underline = true }
+  g['@comment.todo'] = { fg = p.fg_inv, bg = p.accent_bg, bold = true }
+  g['@comment.note'] = { fg = p.fg_inv, bg = p.cyan_bg, bold = true }
+  g['@comment.warning'] = { fg = p.fg_inv, bg = p.yellow_bg, bold = true }
+  g['@comment.error'] = { fg = p.fg_bright, bg = p.red_bg, bold = true }
+  g['@lsp.mod.deprecated'] = { strikethrough = true }
+  g.LspReferenceText = { bg = p.bg_alt2 }
+  g.LspInlayHint = { fg = p.fg_dimmer, italic = true }
+  g.LspSignatureActiveParameter = { fg = p.accent, bold = true, underline = true }
+
+  local diag = { Error = p.red, Warn = p.yellow, Info = p.cyan, Hint = p.blue, Ok = p.green }
+  for kind, color in pairs(diag) do
+    g['Diagnostic' .. kind] = { fg = color }
+    g['DiagnosticUnderline' .. kind] = { undercurl = true, sp = color }
+    g['DiagnosticVirtualText' .. kind] = { fg = color }
+    g['DiagnosticVirtualLines' .. kind] = { fg = color }
+    g['DiagnosticFloating' .. kind] = { fg = color, bg = p.bg_alt }
+    g['DiagnosticSign' .. kind] = { fg = color }
+  end
+  g.DiagnosticUnnecessary = { fg = p.fg_dimmer }
+  g.DiagnosticDeprecated = { strikethrough = true, sp = p.red }
+
+  return g
 end
 
 return M

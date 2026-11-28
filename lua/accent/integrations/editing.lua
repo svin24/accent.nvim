@@ -1,0 +1,61 @@
+-- Small editing helpers: indent-blankline, illuminate, flash, leap,
+-- rainbow-delimiters, todo-comments, nvim-navic, trouble
+return function(p)
+  return {
+    IblIndent = { fg = p.bg_alt2, nocombine = true },
+    IblScope = { fg = p.fg_dimmer, nocombine = true },
+    IblWhitespace = { link = 'Whitespace' },
+
+    IlluminatedWordText = { link = 'LspReferenceText' },
+    IlluminatedWordRead = { link = 'LspReferenceRead' },
+    IlluminatedWordWrite = { link = 'LspReferenceWrite' },
+
+    FlashBackdrop = { link = 'Comment' },
+    FlashMatch = { fg = p.fg_bright, bg = p.bg_alt2 },
+    FlashCurrent = { fg = p.fg_inv, bg = p.bg_inv },
+    FlashLabel = { fg = p.fg_inv, bg = p.accent_bg, bold = true },
+    LeapBackdrop = { link = 'Comment' },
+    LeapMatch = { fg = p.fg_bright, bold = true, underline = true },
+    LeapLabel = { fg = p.fg_inv, bg = p.accent_bg, bold = true },
+
+    RainbowDelimiterRed = { fg = p.red },
+    RainbowDelimiterOrange = { fg = p.orange },
+    RainbowDelimiterYellow = { fg = p.yellow },
+    RainbowDelimiterGreen = { fg = p.green },
+    RainbowDelimiterCyan = { fg = p.cyan },
+    RainbowDelimiterBlue = { fg = p.blue },
+    RainbowDelimiterViolet = { fg = p.magenta },
+
+    TodoBgTODO = { link = '@comment.todo' },
+    TodoFgTODO = { fg = p.accent },
+    TodoSignTODO = { fg = p.accent },
+    TodoBgNOTE = { link = '@comment.note' },
+    TodoFgNOTE = { fg = p.cyan },
+    TodoSignNOTE = { fg = p.cyan },
+    TodoBgWARN = { link = '@comment.warning' },
+    TodoFgWARN = { fg = p.yellow },
+    TodoSignWARN = { fg = p.yellow },
+    TodoBgFIX = { link = '@comment.error' },
+    TodoFgFIX = { fg = p.red },
+    TodoSignFIX = { fg = p.red },
+    TodoBgHACK = { link = '@comment.warning' },
+    TodoFgHACK = { fg = p.yellow },
+    TodoSignHACK = { fg = p.yellow },
+    TodoBgPERF = { link = '@comment.note' },
+    TodoFgPERF = { fg = p.cyan },
+    TodoSignPERF = { fg = p.cyan },
+    TodoBgTEST = { link = '@comment.note' },
+    TodoFgTEST = { fg = p.cyan },
+    TodoSignTEST = { fg = p.cyan },
+
+    NavicText = { fg = p.fg },
+    NavicSeparator = { fg = p.fg_dimmer },
+    NavicIcons = { fg = p.fg_dim },
+
+    TroubleNormal = { link = 'NormalFloat' },
+    TroubleNormalNC = { link = 'NormalFloat' },
+    TroubleText = { fg = p.fg },
+    TroubleCount = { fg = p.accent, bold = true },
+    TroubleIndent = { fg = p.bg_alt2 },
+  }
+end
