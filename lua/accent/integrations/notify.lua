@@ -23,7 +23,7 @@ return function(p)
     g['Notify' .. level .. 'Border'] = { link = 'Diagnostic' .. diag }
     g['Notify' .. level .. 'Icon'] = { link = 'Diagnostic' .. diag }
     g['Notify' .. level .. 'Title'] = { link = 'Diagnostic' .. diag }
-    g['Notify' .. level .. 'Body'] = { link = 'Normal' }
+    g['Notify' .. level .. 'Body'] = { fg = p.fg }
   end
   return g
 end

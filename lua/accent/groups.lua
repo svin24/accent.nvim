@@ -122,14 +122,16 @@ M.get = function(p, config)
     Error = { fg = p.fg_bright, bg = p.red_bg },
     Todo = { fg = p.fg_bright, bold = true },
     Ignore = { fg = p.fg_dimmer },
+    -- plain text inside code: foreground only. Linking these to Normal would
+    -- also paint Normal's background over floats, CursorLine and Visual.
+    Identifier = { fg = p.fg },
+    Operator = { fg = p.fg },
+    Delimiter = { fg = p.fg },
     Bold = { bold = true },
     Italic = { italic = true },
   }
 
   local links = {
-    Operator = 'Normal',
-    Identifier = 'Normal',
-    Delimiter = 'Normal',
     Macro = 'PreProc',
     Include = 'PreProc',
     Define = 'PreProc',
@@ -153,7 +155,7 @@ M.get = function(p, config)
     SpecialComment = 'Special',
     Tag = 'Special',
     Debug = 'Special',
-    xmlAttrib = 'Normal',
+    xmlAttrib = 'Identifier',
     sqlKeyword = 'Type',
 
     -- Treesitter -------------------------------------------------------------
